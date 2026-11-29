@@ -12,7 +12,7 @@ class NotesPage(tk.Frame):
         self.buat_tabel()
         self.buat_tampilan()
         self.tampilkan_catatan()
-    def koneksi_database():
+    def koneksi_database(self):
         lokasi_db = os.path.join(os.path.dirname(os.path.abspath(__file__)),"database.db"   )
         return sqlite3.connect(lokasi_db)
     def buat_tabel(self):
