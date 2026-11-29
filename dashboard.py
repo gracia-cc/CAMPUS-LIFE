@@ -369,13 +369,6 @@ class DashboardPage(tk.Frame):
                 return
 
             try:
-                import os
-                folder_vlc = r"C:\Program Files\VideoLAN\VLC"
-                if not os.path.isfile(os.path.join(folder_vlc, "libvlc.dll")):
-                    raise FileNotFoundError( "libvlc.dll tidak ditemukan. Pastikan VLC Media Player sudah terpasang.")
-                self.vlc_dll_directory = os.add_dll_directory(folder_vlc)
-                os.environ["VLC_PLUGIN_PATH"] = os.path.join(folder_vlc, "plugins")
-
                 import vlc
             
                 if self.vlc_instance is None:
