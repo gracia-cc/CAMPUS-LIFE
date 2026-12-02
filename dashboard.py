@@ -6,18 +6,16 @@ import sqlite3
 from datetime import datetime
 import vlc
 
-
 class DashboardPage(tk.Frame):
     """Dashboard glassmorphism CAMPUS LIFE dengan layout grid responsif."""
 
-    def __init__(self, master, username, on_logout, on_todo=None, on_notes=None,
-                 on_foodcourt=None, on_health=None):
+    def __init__(self, master, username, on_logout, on_todo=None, on_notes=None, on_finance = None, on_health=None):
         super().__init__(master, bg="#DCEBFA")
         self.username = username
         self.on_logout = on_logout
         self.on_todo = on_todo
         self.on_notes = on_notes
-        self.on_foodcourt = on_foodcourt
+        self.on_finance = on_finance
         self.on_health = on_health
         self.language, self.music_on, self.volume = "Indonesia", False, 50
         self.vlc_instance = self.vlc_player = self.vlc_media = None
@@ -37,7 +35,6 @@ class DashboardPage(tk.Frame):
         self.bg_label.lower()
         self.bind("<Configure>", self.atur_background)
 
-        # Lapisan konten utama
         self.content = tk.Frame(self, bg="#DCEBFA")
         self.content.pack(fill="both", expand=True)
 
@@ -95,7 +92,7 @@ class DashboardPage(tk.Frame):
         self.buat_panel_bawah()
 
     def _scroll(self, event):
-        self.canvas.yview_scroll(int(-event.delta / 120), "units")
+                self.canvas.yview_scroll(int(-event.delta / 120), "units")
 
     def panel_kaca(self, parent, warna="#F2F8FF"):
         return tk.Frame(parent, bg=warna, highlightbackground="#FFFFFF",
@@ -147,10 +144,10 @@ class DashboardPage(tk.Frame):
         grid = tk.Frame(self.area, bg="#DCEBFA")
         grid.pack(fill="x", padx=24, pady=(0, 15))
         fitur = [
-            ("📝", "Notes", "Catat materi dan ide kuliah", "#E7F1FF", self.on_notes),
-            ("✅", "To-Do List", "Atur tugas dan deadline", "#E3F8F3", self.on_todo),
-            ("🍱", "Food Court", "Pilih menu dan catat pengeluaran", "#FFF0E3", self.on_foodcourt),
-            ("💗", "Kesehatan", "Pantau kebiasaan dan kesehatan", "#F0E9FF", self.on_health),
+        ("📝", "Notes", "Catat materi dan ide kuliah", "#E7F1FF", self.on_notes),
+        ("✅", "To-Do List", "Atur tugas dan deadline", "#E3F8F3", self.on_todo),
+        ("💰", "Finance Tracker", "Catat pemasukan dan pengeluaran", "#FFF0E3", self.on_finance),
+        ("💗", "Kesehatan", "Pantau kebiasaan dan kesehatan", "#F0E9FF", self.on_health),
         ]
         self.menu_widgets = []
         for i, (ikon, nama, desc, warna, aksi) in enumerate(fitur):
@@ -228,7 +225,7 @@ class DashboardPage(tk.Frame):
     def panel_aktivitas(self, parent):
         tk.Label(parent, text="🕒  Aktivitas Terbaru",
                  font=("Arial", 12, "bold"), bg=parent["bg"], fg="#123B73").pack(anchor="w", padx=13, pady=(12, 8))
-        tk.Label(parent, text="Aktivitas Notes dan Food Court akan ditampilkan di sini setelah pencatatan aktivitas diaktifkan.",
+        tk.Label(parent, text="Aktivitas Notes dan Finance Tracker akan ditampilkan di sini setelah pencatatan aktivitas diaktifkan.",
                  bg=parent["bg"], fg="#64748B", font=("Arial", 9),
                  wraplength=270, justify="left").pack(anchor="w", padx=14, pady=(0, 14))
 
@@ -383,7 +380,7 @@ class DashboardPage(tk.Frame):
             daftar = [
                 ("Notes", "Catat materi dan ide kuliah", "↗  Buka Fitur"),
                 ("To-Do List", "Atur tugas dan deadline", "↗  Buka Fitur"),
-                ("Food Court", "Pilih menu dan catat pengeluaran", "↗  Buka Fitur"),
+                ("Finance Tracker", "Pantau keuangan dan pengeluaran", "↗  Buka Fitur"),
                 ("Kesehatan", "Pantau kebiasaan dan kesehatan", "↗  Buka Fitur"),
             ]
         else:
@@ -391,7 +388,7 @@ class DashboardPage(tk.Frame):
             daftar = [
                 ("Notes", "Write down your lecture notes", "↗  Open Feature"),
                 ("To-Do List", "Manage tasks and deadlines", "↗  Open Feature"),
-                ("Food Court", "Choose meals and track expenses", "↗  Open Feature"),
+                ("Finance Tracker", "Track your finances and expenses", "↗  Open Feature"),
                 ("Health", "Track your health and habits", "↗  Open Feature"),
             ]
         for widgets, teks in zip(self.menu_widgets, daftar):
