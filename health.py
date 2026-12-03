@@ -11,7 +11,6 @@ def koneksi_database():
         "database.db",
     )
     return sqlite3.connect(lokasi_db)
-
 class HealthPage(tk.Frame):
     def __init__(self, master, username, on_back):
         super().__init__(master)
