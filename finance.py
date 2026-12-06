@@ -3,6 +3,7 @@ from tkinter import ttk, messagebox
 import sqlite3
 import os
 from datetime import datetime
+import random
 
 def koneksi_database():
     lokasi_db = os.path.join(
@@ -313,6 +314,11 @@ class FinancePage(tk.Frame):
         data = self.ambil_transaksi()
         self.isi_tabel(data[:8])
 
+        self.buat_card(
+        frame_card, "Total Pengeluaran", self.format_rupiah(pengeluaran),"#DC2626")
+                
+        self.buat_financial_tip()
+
     def buat_card(self, parent, judul, nilai, warna):
 
         card = tk.Frame(
@@ -344,6 +350,103 @@ class FinancePage(tk.Frame):
             bg="white",
             fg=warna
         ).pack(anchor="w", padx=20, pady=(0, 20))
+
+    def buat_financial_tip(self):
+        tips = [
+            (
+                "Bijak Mengelola Uang!",
+                "Sebelum membeli sesuatu, pikirkan apakah barang tersebut benar-benar kamu butuhkan.",
+                "Mulai dari langkah kecil, tujuan besar akan tercapai!",
+            ),
+            (
+                "Sisihkan Uang di Awal",
+                "Coba sisihkan sebagian uang saku sebelum menggunakannya untuk kebutuhan lain.",
+                "Menabung sedikit demi sedikit tetap berarti.",
+            ),
+            (
+                "Catat Pengeluaranmu",
+                "Mencatat transaksi membantu kamu tahu ke mana uangmu pergi.",
+                "Catatan kecil, kendali keuangan lebih baik.",
+            ),
+            (
+                "Bedakan Kebutuhan dan Keinginan",
+                "Dahulukan kebutuhan penting sebelum membeli sesuatu yang hanya kamu inginkan.",
+                "Belanja lebih bijak, hati pun lebih tenang.",
+            ),
+            (
+                "Tetapkan Batas Belanja",
+                "Tentukan anggaran untuk tiap kebutuhan agar pengeluaran tetap terkontrol.",
+                "Rencana sederhana membantu mencapai tujuan.",
+            ),
+        ]
+
+        judul_tip, deskripsi_tip, penutup_tip = random.choice(tips)
+
+        banner = tk.Frame(
+            self.content,
+            bg="#EAF8E8",
+            highlightbackground="#D3EBD0",
+            highlightthickness=1,
+            height=150,
+        )
+        banner.pack(fill="x", padx=35, pady=(16, 5))
+        banner.pack_propagate(False)
+
+        teks = tk.Frame(banner, bg="#EAF8E8")
+        teks.pack(side="left", fill="both", expand=True, padx=16, pady=12)
+
+        baris_atas = tk.Frame(teks, bg="#EAF8E8")
+        baris_atas.pack(anchor="w")
+
+        tk.Label(
+            baris_atas,
+            text="Financial Tips",
+            bg="#EAF8E8",
+            fg="#315B38",
+            font=("Arial", 9, "bold"),
+        ).pack(side="left")
+
+        tk.Label(
+            baris_atas,
+            text="  Daily Advice  ",
+            bg="#D7F0D2",
+            fg="#397344",
+            font=("Arial", 8, "bold"),
+        ).pack(side="left", padx=(8, 0))
+
+        tk.Label(
+            teks,
+            text=judul_tip,
+            bg="#EAF8E8",
+            fg="#263A29",
+            font=("Arial", 14, "bold"),
+        ).pack(anchor="w", pady=(5, 1))
+
+        tk.Label(
+            teks,
+            text=deskripsi_tip,
+            bg="#EAF8E8",
+            fg="#526454",
+            font=("Arial", 10),
+            wraplength=650,
+            justify="left",
+        ).pack(anchor="w")
+
+        tk.Label(
+            teks,
+            text=f"✓  {penutup_tip}",
+            bg="#EAF8E8",
+            fg="#397344",
+            font=("Arial", 9, "bold"),
+        ).pack(anchor="w", pady=(4, 0))
+
+        tk.Label(
+            banner,
+            text="💰💸",
+            bg="#EAF8E8",
+            fg="#263A29",
+            font=("Arial", 50, "bold"),
+        ).pack(side="right", padx=18)
 
     def buat_tabel(self, parent, expand=True, height=12):
 
