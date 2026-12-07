@@ -1,4 +1,3 @@
-
 import tkinter as tk
 import database
 from login import LoginPage
@@ -6,6 +5,7 @@ from signup import SignupPage
 from notification import tampilkan_notifikasi
 from dashboard import DashboardPage
 from todo import TodoPage
+from finance import FinancePage
 from notespage import NotesPage
 from kesehatanpage import HealthPage
 
@@ -48,12 +48,23 @@ class CampusLifeApp(tk.Tk):
             on_logout=self.tampilkan_login,
             on_todo=lambda: self.tampilkan_todo(self.username),
             on_notes=lambda: self.tampilkan_notes(self.username),
+<<<<<<< HEAD
             on_health=lambda: self.tampilkan_health(self.username))
+=======
+            on_finance=lambda: self.tampilkan_finance(self.username),
+            on_health=lambda: self.tampilkan_health(self.username)
+        )
+>>>>>>> 50b782667d1ee377851c333a3c2c46e246074eca
         halaman.pack(fill="both", expand=True)
 
     def tampilkan_todo(self, username):
         self.bersihkan_halaman()
         halaman = TodoPage(self, username=username, on_back=lambda: self.tampilkan_dashboard(username))
+        halaman.pack(fill="both", expand=True)
+
+    def tampilkan_finance(self, username):
+        self.bersihkan_halaman()
+        halaman = FinancePage(self, username=username, on_back=lambda: self.tampilkan_dashboard(username))
         halaman.pack(fill="both", expand=True)
 
     def tampilkan_notes(self, username):
@@ -69,4 +80,3 @@ class CampusLifeApp(tk.Tk):
 if __name__ == "__main__":
     app = CampusLifeApp()
     app.mainloop()
-    
