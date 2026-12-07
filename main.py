@@ -7,7 +7,7 @@ from dashboard import DashboardPage
 from todo import TodoPage
 from finance import FinancePage
 from notespage import NotesPage
-from health import HealthPage
+from kesehatanpage import HealthPage
 
 class CampusLifeApp(tk.Tk):
     def __init__(self):
@@ -48,9 +48,13 @@ class CampusLifeApp(tk.Tk):
             on_logout=self.tampilkan_login,
             on_todo=lambda: self.tampilkan_todo(self.username),
             on_notes=lambda: self.tampilkan_notes(self.username),
+<<<<<<< HEAD
+            on_health=lambda: self.tampilkan_health(self.username))
+=======
             on_finance=lambda: self.tampilkan_finance(self.username),
             on_health=lambda: self.tampilkan_health(self.username)
         )
+>>>>>>> 50b782667d1ee377851c333a3c2c46e246074eca
         halaman.pack(fill="both", expand=True)
 
     def tampilkan_todo(self, username):
