@@ -7,7 +7,7 @@ from dashboard import DashboardPage
 from todo import TodoPage
 from finance import FinancePage
 from notespage import NotesPage
-from kesehatanpage import HealthPage
+from health import HealthyPage
 
 class CampusLifeApp(tk.Tk):
     def __init__(self):
@@ -19,7 +19,6 @@ class CampusLifeApp(tk.Tk):
         self.resizable(True, True)
         self.minsize(500, 650)
         self.configure(bg="#F4F6FA")
-        self.tampilkan_login()
 
     def bersihkan_halaman(self):
         for widget in self.winfo_children():
@@ -50,8 +49,6 @@ class CampusLifeApp(tk.Tk):
             on_notes=lambda: self.tampilkan_notes(self.username),
             on_health=lambda: self.tampilkan_health(self.username),
             on_finance=lambda: self.tampilkan_finance(self.username))
-
-
         halaman.pack(fill="both", expand=True)
 
     def tampilkan_todo(self, username):
@@ -71,7 +68,7 @@ class CampusLifeApp(tk.Tk):
 
     def tampilkan_health(self, username):
         self.bersihkan_halaman()
-        halaman = HealthPage(self, username=username, on_back=lambda: self.tampilkan_dashboard(username))
+        halaman = HealthyPage(self, username=username, on_back=lambda: self.tampilkan_dashboard(username))
         halaman.pack(fill="both", expand=True)
 
 if __name__ == "__main__":
