@@ -41,7 +41,6 @@ class DashboardPage(tk.Frame):
         self.buat_header()
         self.buat_konten()
 
-    # PENGATURAN
     def muat_pengaturan(self):
         try:
             with open(self.settings_path, "r", encoding="utf-8") as f:
@@ -65,7 +64,6 @@ class DashboardPage(tk.Frame):
     def tampilkan_pengaturan(self):
         SettingsWindow(self)
 
-    # HEADER
     def buat_header(self):
         h = tk.Frame(self.content, bg="#28558F", height=82)
         h.pack(fill="x")
@@ -89,7 +87,6 @@ class DashboardPage(tk.Frame):
                   fg="white", relief="flat", padx=14, pady=8).pack(
                       side="right", padx=5, pady=20)
 
-    # KONTEN DASHBOARD
     def buat_konten(self):
         wrapper = tk.Frame(self.content, bg="#DCEBFA")
         wrapper.pack(fill="both", expand=True)
@@ -151,7 +148,6 @@ class DashboardPage(tk.Frame):
         return tk.Frame(parent, bg=warna,
                         highlightbackground="white", highlightthickness=2)
 
-    # STATISTIK
     def ambil_statistik(self):
         aktif = selesai = saldo = streak = 0
         saldo_teks = "Belum ada data keuangan"
@@ -271,7 +267,6 @@ class DashboardPage(tk.Frame):
     def buat_statistik_refresh(self):
         self.perbarui_statistik_tampilan(self.ambil_statistik())
 
-    # FOKUS TUGAS
     def buat_fokus(self):
         box = tk.Frame(self.area, bg="white",
                        highlightbackground="#FECACA", highlightthickness=1)
@@ -358,7 +353,6 @@ class DashboardPage(tk.Frame):
         self.update_fokus()
         self.update_panel_bawah()
 
-    # MENU FITUR
     def buat_menu_grid(self):
         tk.Label(self.area, text="Fitur Utama",
                  font=("Arial", 16, "bold"), bg="#DCEBFA",
@@ -456,7 +450,6 @@ class DashboardPage(tk.Frame):
             pass
         return out
 
-    # PANEL BAWAH
     def buat_panel_bawah(self):
         bawah = tk.Frame(self.area, bg="#DCEBFA")
         bawah.pack(fill="both", expand=True, padx=24, pady=(0, 20))
@@ -592,7 +585,6 @@ class DashboardPage(tk.Frame):
                      font=("Arial", 9), justify="left",
                      wraplength=270).pack(anchor="w", padx=14, pady=3)
 
-    # MUSIK
     def toggle_musik(self, aktif):
         self.music_on = bool(aktif)
         self.settings["music_on"] = self.music_on
@@ -651,8 +643,7 @@ class DashboardPage(tk.Frame):
         self.simpan_pengaturan()
         if self.vlc_player is not None:
             self.vlc_player.audio_set_volume(self.volume)
-
-    # PROFIL DAN LOGOUT
+            
     def tampilkan_profil(self):
         profil = tk.Toplevel(self)
         profil.title("Profil Pengguna")
