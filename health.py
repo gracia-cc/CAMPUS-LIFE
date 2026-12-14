@@ -76,8 +76,8 @@ class HealthyPage(tk.Frame):
 
         kartu=self.F(self.area, bg="#F4F7FF"); kartu.pack(fill="x", pady=(0,10))
         self.nilai_tidur=tk.StringVar(value="Belum dicatat"); self.nilai_air=tk.StringVar(value="Belum dicatat"); self.nilai_mood=tk.StringVar(value="Belum dicatat"); self.status_tidur_var=tk.StringVar()
-        self.buat_kartu(kartu,"☾","Tidur",self.nilai_tidur,"Catat durasi tidur","#E9E9FF",self.dialog_catat, self.status_tidur_var)
-        self.buat_kartu(kartu,"💧","Air Hari Ini",self.nilai_air,"Catat jumlah gelas","#E1F4FF",self.dialog_catat)
+        self.buat_kartu(kartu,"☾","Tidur",self.nilai_tidur,"Catat durasi tidur","#E9E9FF",self.dialog_catatwaktutidur , self.status_tidur_var)
+        self.buat_kartu(kartu,"💧","Air Hari Ini",self.nilai_air,"Catat jumlah gelas","#E1F4FF",self.dialog_catatjumlahgelas)
         self.buat_kartu(kartu,"☺","Mood",self.nilai_mood,"Pilih mood di bawah","#FFF4DC",None)
 
         bawah=self.F(self.area, bg="#F4F7FF"); bawah.pack(fill="both", expand=True)
@@ -121,20 +121,32 @@ class HealthyPage(tk.Frame):
 
     def pilih_mood(self, mood): self.simpan_data(mood=mood); self.teks_mood.set(f"{MOOD[mood]}  {MOOD_PESAN[mood]}")
 
-    def dialog_catat(self):
-        f=tk.Toplevel(self); f.title("Catat Kesehatan"); f.geometry("360x340"); f.configure(bg="white"); f.resizable(False,False); f.transient(self.winfo_toplevel()); f.grab_set()
-        self.L(f, "Catat Kesehatan Hari Ini", bg="white", fg="#172554", font=("Arial",16,"bold")).pack(pady=(20,15))
+    def dialog_catatwaktutidur(self):
+        f=tk.Toplevel(self); f.title("Catat Waktu Tidur"); f.geometry("360x340"); f.configure(bg="white"); f.resizable(False,False); f.transient(self.winfo_toplevel()); f.grab_set()
+        self.L(f, "Catat Durasi Tidur", bg="white", fg="#172554", font=("Arial",16,"bold")).pack(pady=(20,15))
         lama=self.ambil_data(date.today().isoformat()) or (0,0,None)
         self.L(f, "Durasi tidur (jam), misalnya 7.5", bg="white", font=("Arial",10)).pack(anchor="w", padx=28)
         it=tk.Entry(f, font=("Arial",11)); it.pack(fill="x", padx=28, pady=(5,12)); it.insert(0, str(lama[0] or ""))
-        self.L(f, "Jumlah gelas air hari ini", bg="white", font=("Arial",10)).pack(anchor="w", padx=28)
-        ia=tk.Entry(f, font=("Arial",11)); ia.pack(fill="x", padx=28, pady=(5,15)); ia.insert(0, str(lama[1] or ""))
         def simpan():
             try:
-                tidur=float(it.get().strip() or 0); air=int(ia.get().strip() or 0)
-                if not (0<=tidur<=24 and 0<=air<=50): raise ValueError
-            except ValueError: messagebox.showerror("Input tidak valid","Tidur harus 0–24 jam dan air harus bilangan bulat 0–50 gelas.", parent=f); return
-            self.simpan_data(jam_tidur=tidur, water_glasses=air); f.destroy()
+                tidur=float(it.get().strip() or 0); 
+                if not (0<=tidur<=24): raise ValueError
+            except ValueError: messagebox.showerror("Input tidak valid","Tidur harus 0–24 jam.", parent=f); return
+            self.simpan_data(jam_tidur=tidur); f.destroy()
+        self.B(f, "Simpan", simpan, bg="#4382F4", fg="white", activebackground="#2F6DD4", activeforeground="white", font=("Arial",11,"bold"), pady=9).pack(fill="x", padx=28, pady=(0,18))
+
+    def dialog_catatjumlahgelas(self):
+        f=tk.Toplevel(self); f.title("Catat Jumlah Gelas"); f.geometry("360x340"); f.configure(bg="white"); f.resizable(False,False); f.transient(self.winfo_toplevel()); f.grab_set()
+        self.L(f, "Catat Jumlah Gelas Air Hari ini", bg="white", fg="#172554", font=("Arial",16,"bold")).pack(pady=(20,15))
+        lama=self.ambil_data(date.today().isoformat()) or (0,0,None)
+        self.L(f, "Catat Jumlah Gelas Air Hari ini(gelas), misalnya 7", bg="white", font=("Arial",10)).pack(anchor="w", padx=28)
+        ia=tk.Entry(f, font=("Arial",11)); ia.pack(fill="x", padx=28, pady=(5,12)); ia.insert(0, str(lama[0] or ""))
+        def simpan():
+            try:
+                air=float(ia.get().strip() or 0); 
+                if not (0<=air<=50): raise ValueError
+            except ValueError: messagebox.showerror("Input tidak valid",".", parent=f); return
+            self.simpan_data(water_glasses=air); f.destroy()
         self.B(f, "Simpan", simpan, bg="#4382F4", fg="white", activebackground="#2F6DD4", activeforeground="white", font=("Arial",11,"bold"), pady=9).pack(fill="x", padx=28, pady=(0,18))
 
     def buat_panel_kebiasaan(self):
