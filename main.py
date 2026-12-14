@@ -4,8 +4,8 @@ from login import LoginPage
 from signup import SignupPage
 from notification import tampilkan_notifikasi
 from dashboard import DashboardPage
-from todo import TodoPage
-from finance import FinancePage
+from jadwal import JadwalPage
+from perpustakaan import PerpustakaanPage
 from notespage import NotesPage
 from health import HealthyPage
 
@@ -45,20 +45,20 @@ class CampusLifeApp(tk.Tk):
             self,
             username=self.username,
             on_logout=self.tampilkan_login,
-            on_todo=lambda: self.tampilkan_todo(self.username),
+            on_jadwal=lambda: self.tampilkan_todo(self.username),
             on_notes=lambda: self.tampilkan_notes(self.username),
             on_health=lambda: self.tampilkan_health(self.username),
-            on_finance=lambda: self.tampilkan_finance(self.username))
+            on_perpustakaan=lambda: self.tampilkan_finance(self.username))
         halaman.pack(fill="both", expand=True)
 
     def tampilkan_todo(self, username):
         self.bersihkan_halaman()
-        halaman = TodoPage(self, username=username, on_back=lambda: self.tampilkan_dashboard(username))
+        halaman = JadwalPage(self, username=username, on_back=lambda: self.tampilkan_dashboard(username))
         halaman.pack(fill="both", expand=True)
 
     def tampilkan_finance(self, username):
         self.bersihkan_halaman()
-        halaman = FinancePage(self, username=username, on_back=lambda: self.tampilkan_dashboard(username))
+        halaman = PerpustakaanPage(self, username=username, on_back=lambda: self.tampilkan_dashboard(username))
         halaman.pack(fill="both", expand=True)
 
     def tampilkan_notes(self, username):

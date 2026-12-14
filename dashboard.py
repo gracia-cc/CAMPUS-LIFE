@@ -1,6 +1,6 @@
 import tkinter as tk, os, json, sqlite3, random, vlc
 from tkinter import messagebox
-from datetime import datetime, date, timedelta # [DIPERBAIKI] tambah date, timedelta buat hitung streak
+from datetime import datetime, date, timedelta 
 from settings import SettingsWindow
 
 MOTIVASI=["Konsisten 1% tiap hari > semangat 100% sekali doang. 💪",
@@ -8,15 +8,11 @@ MOTIVASI=["Konsisten 1% tiap hari > semangat 100% sekali doang. 💪",
 HARI=["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"]
 BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"]
 
-def rupiah(n):
-    try: return f"Rp {int(float(n)):,}".replace(",",".")
-    except: return "Rp 0"
-
 class DashboardPage(tk.Frame):
-    def __init__(self,master,username,on_logout,on_todo=None,on_notes=None,on_finance=None,on_health=None):
+    def __init__(self,master,username,on_logout,on_jadwal=None,on_notes=None,on_perpustakaan=None,on_health=None):
         super().__init__(master,bg="#DCEBFA")
         self.username,self.on_logout=username,on_logout
-        self.on_todo,self.on_notes,self.on_finance,self.on_health=on_todo,on_notes,on_finance,on_health
+        self.on_jadwal,self.on_notes,self.on_perpustakaan,self.on_health=on_jadwal,on_notes,on_perpustakaan,on_health
         d=os.path.dirname(os.path.abspath(__file__))
         self.settings_path=os.path.join(d,"settings.json"); self.music_dir=os.path.join(d,"assets","music"); self.db_path=os.path.join(d,"database.db")
         self.settings=self.muat_pengaturan()
@@ -75,77 +71,12 @@ class DashboardPage(tk.Frame):
     def _scroll(self,e): self.canvas.yview_scroll(int(-e.delta/120),"units")
     def panel_kaca(self,p,w="#F2F8FF"): return self.F(p,bg=w,highlightbackground="white",highlightthickness=2)
 
-    def ambil_statistik(self):
-        t=self.tables(); aktif=selesai=saldo=streak=0; saldo_teks="Belum ada data keuangan"
-        streak_teks="Belum tercatat"
-        if "tugas" in t:
-            selesai=self.q("SELECT COALESCE(SUM(selesai),0) FROM tugas WHERE username=?",(self.username,),1)[0]
-            aktif=self.q("SELECT COUNT(*) FROM tugas WHERE username=? AND selesai=0",(self.username,),1)[0]
-        for tbl in ("keuangan","finance","transaksi"):
-            if tbl in t:
-                try:
-                    masuk=self.q(f"SELECT COALESCE(SUM(jumlah),0) FROM {tbl} WHERE username=? AND LOWER(jenis) IN ('pemasukan','masuk','income')",(self.username,),1)[0]
-                    keluar=self.q(f"SELECT COALESCE(SUM(jumlah),0) FROM {tbl} WHERE username=? AND LOWER(jenis) IN ('pengeluaran','keluar','expense')",(self.username,),1)[0]
-                    saldo=int(masuk)-int(keluar); saldo_teks=f"Masuk {rupiah(masuk)} • Keluar {rupiah(keluar)}"; break
-                except: pass
-
-        if "health_habits" in t:
-            rows=self.q("SELECT DISTINCT tanggal FROM health_habits WHERE username=? AND selesai=1",(self.username,))
-            tanggal_set=set()
-            for (tgl_str,) in rows:
-                try: tanggal_set.add(date.fromisoformat(tgl_str))
-                except: pass
-            hari=date.today()
-            while hari in tanggal_set:
-                streak+=1
-                hari-=timedelta(days=1)
-            streak_teks=f"{streak} hari tercatat" if streak else "Belum tercatat"
-        elif "health_daily" in t:
-            rows=self.q("SELECT tanggal,mood,water_glasses FROM health_daily WHERE username=? ORDER BY tanggal DESC LIMIT 7",(self.username,))
-            streak=len(rows)
-            streak_teks=f"{streak} hari tercatat" if streak else "Belum tercatat"
-        return aktif,selesai,rupiah(saldo),streak,saldo_teks,streak_teks,saldo
-
-    def buat_statistik(self):
-        bar=self.F(self.area,bg="#DCEBFA"); bar.pack(fill="x",padx=25,pady=(0,12))
-        d=self.ambil_statistik(); self.stat_labels=[]; self.stat_subs=[]; self.stat_bars=[]
-        for i,(ikon,angka,nama,w,fg) in enumerate([("📋",d[0],"Tugas Aktif","#EAF3FF","#1D4ED8"),("✅",d[1],"Tugas Selesai","#E5FAF4","#059669"),("💰",d[2],"Sisa Saldo","#FFF2E8","#D97706"),("🔥",d[3],"Streak Sehat (hari)","#FCE7F3","#DB2777")]):
-            card=self.panel_kaca(bar,w); card.grid(row=0,column=i,sticky="nsew",padx=6)
-            self.L(card,ikon,font=("Segoe UI Emoji",23),bg=w).pack(side="left",padx=(15,8),pady=12)
-            kol=self.F(card,bg=w); kol.pack(side="left",fill="x",expand=True,padx=5,pady=8)
-            lb=self.L(kol,str(angka),font=("Arial",19,"bold"),bg=w,fg="#123B73"); lb.pack(anchor="w")
-            self.L(kol,nama,font=("Arial",9),bg=w,fg="#45617F").pack(anchor="w")
-            sub=self.L(kol,"",font=("Arial",8),bg=w,fg="#64748B"); sub.pack(anchor="w")
-            bb=self.F(kol,bg="#E2E8F0",height=5); bb.pack(fill="x",pady=(4,0)); bb.pack_propagate(False)
-            pb=self.F(bb,bg=fg); pb.place(relheight=1,relwidth=0)
-            self.stat_labels.append(lb); self.stat_subs.append(sub); self.stat_bars.append(pb); bar.grid_columnconfigure(i,weight=1)
-        self.perbarui_statistik_tampilan(d)
-
-    def perbarui_statistik_tampilan(self,d):
-        total=d[0]+d[1]; persen=int(d[1]/total*100) if total else 0
-        for lb,v in zip(self.stat_labels,(str(d[0]),str(d[1]),d[2],str(d[3]))): lb.config(text=v)
-        self.stat_subs[0].config(text=f"{total} total tugas"); self.stat_subs[1].config(text=f"{persen}% selesai")
-        self.stat_subs[2].config(text=d[4]); self.stat_subs[3].config(text=d[5])
-        self.stat_bars[0].place(relwidth=(d[0]/total if total else 0))
-        self.stat_bars[1].place(relwidth=persen/100); self.stat_bars[2].place(relwidth=0.7 if d[6]>=0 else 0.3); self.stat_bars[3].place(relwidth=min(1,d[3]/7))
-        self.lbl_ringkas.config(text=f"Hari ini: {d[0]} tugas aktif • {d[1]} selesai • Sisa saldo {d[2]}")
-    def buat_statistik_refresh(self): self.perbarui_statistik_tampilan(self.ambil_statistik())
-
-    def hitung_sisa(self,dl):
-        try:
-            dt=datetime.strptime(dl,"%Y-%m-%d %H:%M"); s=(dt-datetime.now()).total_seconds()
-            if s<0: return "⛔ TERLAMBAT"
-            h,j=int(s//86400),int((s%86400)//3600); return f"⏳ Sisa {h} hari {j} jam" if h else f"⏳ Sisa {j} jam"
-        except: return ""
-    def refresh_dashboard(self):
-        self.buat_statistik_refresh(); self.update_panel_bawah()
-
     def buat_menu_grid(self):
         grid=self.F(self.area,bg="#DCEBFA"); grid.pack(fill="x",padx=24,pady=(0,15))
         for i,(ikon,nama,desc,w,aksi) in enumerate([
             ("📝","Notes","Catat materi dan ide kuliah","#2563EB",self.on_notes),
-            ("✅","To-Do List","Atur tugas dan deadline","#16A34A",self.on_todo),
-            ("💰","Finance Tracker","Catat pemasukan dan pengeluaran","#D97706",self.on_finance),
+            ("🗓️","Jadwal Kuliah","Lihat jadwal kuliah dan kelas","#16A34A",self.on_jadwal),
+            ("📚","Perpustakaan Mini","Kelola buku dan materi kuliah","#D97706",self.on_perpustakaan),
             ("💗","Kesehatan","Pantau kebiasaan dan kesehatan","#DB2777",self.on_health)]):
 
             card=self.panel_kaca(grid,w); card.grid(row=0,column=i,sticky="nsew",padx=6,pady=4)
@@ -162,6 +93,45 @@ class DashboardPage(tk.Frame):
                 anak.configure(cursor="hand2")
             grid.grid_columnconfigure(i,weight=1,uniform="menu")
 
+    def buat_statistik(self):
+        if hasattr(self, 'frame_statistik'):
+            try:
+                self.frame_statistik.destroy()
+            except:
+                pass
+        self.frame_statistik = self.F(self.area, bg="#DCEBFA")
+        self.frame_statistik.pack(fill="x", padx=24, pady=(0, 15))
+
+        try: jml_jadwal = self.q("SELECT COUNT(*) FROM jadwal WHERE username=?", (self.username,), 1)[0]
+        except: jml_jadwal = 0
+        try: jml_buku = self.q("SELECT COUNT(*) FROM perpustakaan WHERE username=?", (self.username,), 1)[0]
+        except: jml_buku = 0
+        try: jml_selesai = self.q("SELECT COUNT(*) FROM perpustakaan WHERE username=? AND status='Selesai'", (self.username,), 1)[0]
+        except: jml_selesai = 0
+        try: jml_notes = self.q("SELECT COUNT(*) FROM notes WHERE username=?", (self.username,), 1)[0]
+        except: jml_notes = 0
+
+        for teks, angka, warna in [
+            ("Jadwal Kuliah", jml_jadwal, "#2563EB"),
+            ("Buku di Perpustakaan", jml_buku, "#D97706"),
+            ("Buku Selesai Dibaca", jml_selesai, "#16A34A"),
+            ("Total Catatan", jml_notes, "#DB2777"),
+        ]:
+            card = self.F(self.frame_statistik, bg="white", highlightbackground="white", highlightthickness=2)
+            card.pack(side="left", fill="x", expand=True, padx=6)
+            self.L(card, str(angka), font=("Segoe UI Emoji", 20, "bold"), bg="white", fg=warna).pack(pady=(10, 0))
+            self.L(card, teks, font=("Arial", 9), bg="white", fg="#64748B").pack(pady=(0, 10))
+
+        try:
+            self.lbl_ringkas.config(text=f"📅 {jml_jadwal} jadwal • 📚 {jml_buku} buku • 📝 {jml_notes} catatan")
+        except: pass
+
+    def refresh(self):
+        try: self.buat_statistik()
+        except: pass
+        try: self.update_panel_bawah()
+        except: pass
+
     def buat_panel_bawah(self):
         bawah=self.F(self.area,bg="#DCEBFA"); bawah.pack(fill="both",expand=True,padx=24,pady=(0,20)); self.panel_frames=[]
         for i in range(3):
@@ -170,37 +140,45 @@ class DashboardPage(tk.Frame):
     def update_panel_bawah(self):
         for p in self.panel_frames:
             for w in p.winfo_children(): w.destroy()
-        self.panel_jadwal(self.panel_frames[0]); self.panel_deadline(self.panel_frames[1]); self.panel_aktivitas(self.panel_frames[2])
+        self.panel_jadwal(self.panel_frames[0]); self.panel_bacaan(self.panel_frames[1]); self.panel_aktivitas(self.panel_frames[2])
     def _judul(self,p,t,c): self.L(p,t,font=("Segoe UI Emoji",12,"bold"),bg=p["bg"],fg=c).pack(anchor="w",padx=13,pady=(12,8))
     def _isi(self,p,t,c="#475569"): self.L(p,t,bg=p["bg"],fg=c,font=("Segoe UI Emoji",9),justify="left",wraplength=270).pack(anchor="w",padx=14,pady=3)
 
     def panel_jadwal(self,p):
         self._judul(p,"📅 Jadwal Kuliah Hari Ini","#123B73")
         hari={"Monday":"Senin","Tuesday":"Selasa","Wednesday":"Rabu","Thursday":"Kamis","Friday":"Jumat","Saturday":"Sabtu","Sunday":"Minggu"}.get(datetime.now().strftime("%A"))
-        rows=self.q("SELECT jam_mulai,jam_selesai,mata_kuliah,ruangan FROM jadwal_kuliah WHERE username=? AND hari=? ORDER BY jam_mulai LIMIT 4",(self.username,hari))
+        rows=self.q("SELECT jam,matkul,ruangan,dosen FROM jadwal WHERE username=? AND hari=? ORDER BY jam LIMIT 4",(self.username,hari))
         if not rows: self._isi(p,"Tidak ada kuliah hari ini.\nSantai dulu! 🎉","#64748B"); return
         now=datetime.now().strftime("%H:%M")
-        for m,s,mk,ru in rows:
-            ikon="✅" if s<now else "🔵 SEDANG JALAN" if m<=now<=s else "⏳"
-            self._isi(p,f"{ikon} {m} – {s} {mk}\n📍 {ru or '-'}","#243B5A")
-    def panel_deadline(self,p):
-        self._judul(p,"⏰ Deadline Terdekat","#9D3447")
-        rows=self.q("SELECT nama_tugas,mata_kuliah,deadline FROM tugas WHERE username=? AND selesai=0 ORDER BY deadline LIMIT 3",(self.username,))
-        if not rows: self._isi(p,"Belum ada tugas aktif.\nTambahkan tugas melalui To-Do List.","#713744"); return
-        for n,mk,dl in rows: self._isi(p,f"• {n} ({mk})\n📅 {dl} • {self.hitung_sisa(dl)}","#713744")
+        for jam,mk,ru,dosen in rows:
+            jam_mulai = jam.split(" - ")[0] if " - " in jam else jam
+            jam_selesai = jam.split(" - ")[1] if " - " in jam else jam
+            ikon="✅" if jam_selesai<now else "🔵 SEDANG JALAN" if jam_mulai<=now<=jam_selesai else "⏳"
+            self._isi(p,f"{ikon} {jam} {mk}\n📍 {ru or '-'} • {dosen or '-'}","#243B5A")
+
+    def panel_bacaan(self,p):
+        self._judul(p,"📚 Lagi Dibaca - Perpustakaan Mini","#9D3447")
+        rows=self.q("SELECT judul,penulis,rating FROM perpustakaan WHERE username=? AND status='Lagi Dibaca' ORDER BY id DESC LIMIT 3",(self.username,))
+        if not rows: self._isi(p,"Belum ada buku yang lagi dibaca.\nYuk tambah buku di Perpustakaan Mini! 📖","#713744"); return
+        for judul,penulis,rating in rows:
+            bintang = "⭐" * (rating or 0)
+            self._isi(p,f"• {judul}\n✍️ {penulis or '-'} {bintang}","#713744")
+
     def panel_aktivitas(self,p):
         self._judul(p,"🕘 Aktivitas Terbaru","#123B73"); items=[]; t=self.tables()
-        if "tugas" in t:
-            r=self.q("SELECT nama_tugas,deadline FROM tugas WHERE username=? ORDER BY id DESC LIMIT 1",(self.username,),1)
-            if r: items.append(f"📋 Tugas terbaru: {r[0]}\nDeadline {r[1]}")
+        if "jadwal" in t:
+            r=self.q("SELECT matkul,hari FROM jadwal WHERE username=? ORDER BY id DESC LIMIT 1",(self.username,),1)
+            if r: items.append(f"🗓️ Jadwal terbaru: {r[0]}\nHari {r[1]}")
+        if "perpustakaan" in t:
+            r=self.q("SELECT judul,status FROM perpustakaan WHERE username=? ORDER BY id DESC LIMIT 1",(self.username,),1)
+            if r: items.append(f"📚 Buku terbaru: {r[0]}\nStatus: {r[1]}")
+        if "notes" in t:
+            r=self.q("SELECT judul FROM notes WHERE username=? ORDER BY id DESC LIMIT 1",(self.username,),1)
+            if r: items.append(f"📝 Catatan terbaru: {r[0]}")
         if "health_daily" in t:
             r=self.q("SELECT tanggal,mood FROM health_daily WHERE username=? ORDER BY tanggal DESC LIMIT 1",(self.username,),1)
             if r: items.append(f"💚 Kesehatan terakhir: {r[0]} (mood {r[1] or '-'})")
-        for tbl,lb in [("keuangan","Keuangan"),("finance","Keuangan"),("notes","Notes"),("catatan","Notes")]:
-            if tbl in t:
-                n=self.q(f"SELECT COUNT(*) FROM {tbl} WHERE username=?",(self.username,),1)[0]
-                if n: items.append(f"📝 {lb}: {n} data tercatat"); break
-        if not items: items=["Belum ada aktivitas.\nCoba tambah tugas / isi kesehatan dulu ya! 🌱"]
+        if not items: items=["Belum ada aktivitas.\nCoba tambah jadwal / buku / catatan dulu ya! 🌱"]
         for x in items[:3]: self._isi(p,x)
 
     def toggle_musik(self,aktif):
