@@ -1,6 +1,6 @@
 import tkinter as tk, os, json, sqlite3, random, vlc
 from tkinter import messagebox
-from datetime import datetime
+from datetime import datetime, date, timedelta # [DIPERBAIKI] tambah date, timedelta buat hitung streak
 from settings import SettingsWindow
 
 MOTIVASI=["Konsisten 1% tiap hari > semangat 100% sekali doang. 💪",
@@ -88,8 +88,20 @@ class DashboardPage(tk.Frame):
                     keluar=self.q(f"SELECT COALESCE(SUM(jumlah),0) FROM {tbl} WHERE username=? AND LOWER(jenis) IN ('pengeluaran','keluar','expense')",(self.username,),1)[0]
                     saldo=int(masuk)-int(keluar); saldo_teks=f"Masuk {rupiah(masuk)} • Keluar {rupiah(keluar)}"; break
                 except: pass
-        if "health_logs" in t:
-            rows=self.q("SELECT tanggal,mood,air FROM health_logs WHERE username=? ORDER BY tanggal DESC LIMIT 7",(self.username,))
+
+        if "health_habits" in t:
+            rows=self.q("SELECT DISTINCT tanggal FROM health_habits WHERE username=? AND selesai=1",(self.username,))
+            tanggal_set=set()
+            for (tgl_str,) in rows:
+                try: tanggal_set.add(date.fromisoformat(tgl_str))
+                except: pass
+            hari=date.today()
+            while hari in tanggal_set:
+                streak+=1
+                hari-=timedelta(days=1)
+            streak_teks=f"{streak} hari tercatat" if streak else "Belum tercatat"
+        elif "health_daily" in t:
+            rows=self.q("SELECT tanggal,mood,water_glasses FROM health_daily WHERE username=? ORDER BY tanggal DESC LIMIT 7",(self.username,))
             streak=len(rows)
             streak_teks=f"{streak} hari tercatat" if streak else "Belum tercatat"
         return aktif,selesai,rupiah(saldo),streak,saldo_teks,streak_teks,saldo
@@ -181,9 +193,9 @@ class DashboardPage(tk.Frame):
         if "tugas" in t:
             r=self.q("SELECT nama_tugas,deadline FROM tugas WHERE username=? ORDER BY id DESC LIMIT 1",(self.username,),1)
             if r: items.append(f"📋 Tugas terbaru: {r[0]}\nDeadline {r[1]}")
-        if "health_logs" in t:
-            r=self.q("SELECT tanggal,mood FROM health_logs WHERE username=? ORDER BY tanggal DESC LIMIT 1",(self.username,),1)
-            if r: items.append(f"💚 Kesehatan terakhir: {r[0]} (mood {r[1]}/5)")
+        if "health_daily" in t:
+            r=self.q("SELECT tanggal,mood FROM health_daily WHERE username=? ORDER BY tanggal DESC LIMIT 1",(self.username,),1)
+            if r: items.append(f"💚 Kesehatan terakhir: {r[0]} (mood {r[1] or '-'})")
         for tbl,lb in [("keuangan","Keuangan"),("finance","Keuangan"),("notes","Notes"),("catatan","Notes")]:
             if tbl in t:
                 n=self.q(f"SELECT COUNT(*) FROM {tbl} WHERE username=?",(self.username,),1)[0]
