@@ -116,6 +116,3 @@ Kembali ke Beranda?
 - Sabrina Amalialevi, S.Kom., M.Kom.
 
 
-*Dosen pengampu:*
-- Dr. Atik Wintarti, M.Kom.
-- Sabrina Amalialevi, S.Kom., M.Kom.
