@@ -38,7 +38,7 @@ class PerpustakaanPage(tk.Frame):
 
     def buat_ui(self):
         header = self.F(self, bg="#28558F"); header.pack(fill="x")
-        self.B(header, "← Kembali ke Dashboard", lambda: self.on_back() if self.on_back else None, bg="#4776B5", fg="white", font=("Arial", 10, "bold"), padx=12, pady=8).pack(side="left", padx=14, pady=12)
+        self.B(header, "← Kembali", lambda: self.on_back() if self.on_back else None, bg="#4776B5", fg="white", font=("Arial", 10, "bold"), padx=12, pady=8).pack(side="left", padx=14, pady=12)
         self.L(header, "📚 Perpustakaan Mini", bg="#28558F", fg="white", font=("Segoe UI Emoji", 16, "bold")).pack(side="left", padx=8)
         self.B(header, "＋ Tambah Buku", self.popup_tambah, bg="#FF8A00", fg="white", font=("Arial", 11, "bold"), padx=14, pady=7).pack(side="right", padx=14, pady=12)
         self.frame_stat = self.F(self, bg="#DCEBFA"); self.frame_stat.pack(fill="x", padx=16, pady=(12, 4))
@@ -52,7 +52,7 @@ class PerpustakaanPage(tk.Frame):
         self.area_buku = self.F(self.canvas, bg="#DCEBFA")
         win = self.canvas.create_window((0, 0), window=self.area_buku, anchor="nw")
         self.area_buku.bind("<Configure>", lambda _: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
-        self.canvas.bind("<Configure>", lambda _: self.canvas.itemconfigure(win, width=e.width))
+        self.canvas.bind("<Configure>", lambda _: self.canvas.itemconfigure(win, width=_.width))
         self.canvas.bind("<Enter>", lambda _: self.canvas.bind_all("<MouseWheel>", self._scroll)); self.canvas.bind("<Leave>", lambda _: self.canvas.unbind_all("<MouseWheel>"))
         self.tampilkan_buku()
 

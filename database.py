@@ -3,90 +3,49 @@ import sqlite3, os
 def get_db_path():
     return os.path.join(os.path.dirname(os.path.abspath(__file__)), "database.db")
 
+def _query(sql, params=(), fetch=False):
+    """Buka koneksi, jalanin query, tutup lagi. Biar gak nulis connect berulang."""
+    with sqlite3.connect(get_db_path()) as c:
+        cur = c.execute(sql, params)
+        c.commit()
+        return cur.fetchone() if fetch else None
+
 def init_db():
-    db_path = get_db_path()
-    with sqlite3.connect(db_path) as c:
-        c.execute("""CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT UNIQUE, password TEXT
-        )""")
-        c.execute("""CREATE TABLE IF NOT EXISTS jadwal (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT, hari TEXT, jam TEXT, matkul TEXT, dosen TEXT, ruangan TEXT
-        )""")
-        c.execute("""CREATE TABLE IF NOT EXISTS notes (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT, judul TEXT, isi TEXT, tanggal TEXT
-        )""")
-        c.execute("""CREATE TABLE IF NOT EXISTS perpustakaan (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT, judul TEXT, penulis TEXT, status TEXT,
-            rating INTEGER DEFAULT 0, catatan TEXT,
-            cover TEXT DEFAULT '', file_path TEXT DEFAULT '', progress INTEGER DEFAULT 0
-        )""")
-        c.execute("""CREATE TABLE IF NOT EXISTS health_daily (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT, tanggal TEXT, mood TEXT, tidur TEXT,
-            air INTEGER DEFAULT 0, olahraga TEXT, catatan TEXT
-        )""")
-        cols = [r[1] for r in c.execute("PRAGMA table_info(perpustakaan)")]
-        if "cover" not in cols:
-            c.execute("ALTER TABLE perpustakaan ADD COLUMN cover TEXT DEFAULT ''")
-        if "file_path" not in cols:
-            c.execute("ALTER TABLE perpustakaan ADD COLUMN file_path TEXT DEFAULT ''")
-        if "progress" not in cols:
-            c.execute("ALTER TABLE perpustakaan ADD COLUMN progress INTEGER DEFAULT 0")
-        if "rating" not in cols:
-            c.execute("ALTER TABLE perpustakaan ADD COLUMN rating INTEGER DEFAULT 0")
-        if "catatan" not in cols:
-            c.execute("ALTER TABLE perpustakaan ADD COLUMN catatan TEXT DEFAULT ''")
+    with sqlite3.connect(get_db_path()) as c:
+        tabel = {
+            "users": "id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT",
+            "jadwal_kuliah": "id_jadwal TEXT, username TEXT, mata_kuliah TEXT, sks INTEGER DEFAULT 0, kelas TEXT DEFAULT '', ruangan TEXT DEFAULT '', hari TEXT DEFAULT '', jam_mulai TEXT DEFAULT '', jam_selesai TEXT DEFAULT '', dosen TEXT DEFAULT ''",
+            "presensi": "id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, mata_kuliah TEXT NOT NULL, tanggal TEXT NOT NULL, status TEXT NOT NULL",
+            "notes": "id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, judul TEXT, isi TEXT, tanggal TEXT",
+            "perpustakaan": "id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, judul TEXT, penulis TEXT, status TEXT, rating INTEGER DEFAULT 0, catatan TEXT, cover TEXT DEFAULT '', file_path TEXT DEFAULT '', progress INTEGER DEFAULT 0",
+            "health_daily": "id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT, tanggal TEXT, mood TEXT, tidur TEXT, air INTEGER DEFAULT 0, olahraga TEXT, catatan TEXT",
+        }
+        for nama, kolom in tabel.items():
+            c.execute(f"CREATE TABLE IF NOT EXISTS {nama} ({kolom})")
+        c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_presensi ON presensi (username, mata_kuliah, tanggal)")
+        cols = {r[1] for r in c.execute("PRAGMA table_info(perpustakaan)")}
+        for col, tipe in [("cover","TEXT DEFAULT ''"),("file_path","TEXT DEFAULT ''"),("progress","INTEGER DEFAULT 0"),("rating","INTEGER DEFAULT 0"),("catatan","TEXT DEFAULT ''")]:
+            if col not in cols: c.execute(f"ALTER TABLE perpustakaan ADD COLUMN {col} {tipe}")
+        c.execute("DROP TABLE IF EXISTS jadwal") 
         c.commit()
 
-def buat_tabel():
-    return init_db()
+def buat_tabel(): return init_db()
 
 def login_akun(username, password):
-    """Return True kalau username + password bener, False kalau salah"""
-    try:
-        with sqlite3.connect(get_db_path()) as c:
-            row = c.execute("SELECT * FROM users WHERE username=? AND password=?", (username, password)).fetchone()
-            return row is not None
-    except Exception as e:
-        print("Login error:", e)
-        return False
+    try: return _query("SELECT * FROM users WHERE username=? AND password=?", (username, password), True) is not None
+    except Exception as e: print("Login error:", e); return False
 
 def daftar_akun(username, password):
-    """Return True kalau berhasil daftar, False kalau username udah ada"""
-    try:
-        with sqlite3.connect(get_db_path()) as c:
-            c.execute("INSERT INTO users (username, password) VALUES (?,?)", (username, password))
-            c.commit()
-            return True
-    except sqlite3.IntegrityError:
-        return False  # username udah ada
-    except Exception as e:
-        print("Daftar error:", e)
-        return False
-
-def register_akun(username, password):
-    return daftar_akun(username, password)
-
-def buat_akun(username, password):
-    return daftar_akun(username, password)
-
-def tambah_user(username, password):
-    return daftar_akun(username, password)
-
-def cek_login(username, password):
-    return login_akun(username, password)
+    try: _query("INSERT INTO users (username, password) VALUES (?,?)", (username, password)); return True
+    except sqlite3.IntegrityError: return False  
+    except Exception as e: print("Daftar error:", e); return False
 
 def cek_user(username):
-    try:
-        with sqlite3.connect(get_db_path()) as c:
-            row = c.execute("SELECT * FROM users WHERE username=?", (username,)).fetchone()
-            return row is not None
-    except:
-        return False
+    try: return _query("SELECT * FROM users WHERE username=?", (username,), True) is not None
+    except: return False
+
+register_akun = buat_akun = tambah_user = daftar_akun
+cek_login = login_akun
 
 if __name__ == "__main__":
     init_db()
