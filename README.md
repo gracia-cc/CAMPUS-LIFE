@@ -56,7 +56,9 @@ Folder `assets/` dibuat otomatis saat program pertama kali dijalankan dan file `
 
 ## 🧪 Pengujian
 python -m py_compile main.py database.py jadwal.py perpustakaan.py notespage.py health.py dashboard.py settings.py login.py signup.py
+
 ## 📁 Struktur Proyek
+
 CAMPUS-LIFE/
 ├── main.py          # Jendela utama, navigasi antar halaman
 ├── database.py      # init_db: users, jadwal_kuliah, presensi, notes, perpustakaan, health_daily
@@ -73,15 +75,17 @@ CAMPUS-LIFE/
 └── assets/
     ├── buku/        # File PDF buku yang di-upload
     ├── music/       # File musik (Mood booster, Positive Mindset)
-    └── ...
+    
 ## 🔄 Alur Program
+
 MULAI
   ↓
-Login / Signup -> cek tabel users di database.db
-  ↓ (kalau salah, balik lagi ke Login)
-Beranda / Dashboard -> liat jadwal hari ini + musik
-  ↓
-Pilih Menu:
+Login / Signup
+  ↓ cek tabel users di database.db
+  ↓ kalau salah, balik lagi ke Login
+Beranda / Dashboard
+  ↓ liat jadwal hari ini + musik
+Pilih Menu
   ├── Jadwal Kuliah + Presensi
   ├── Perpustakaan (buku, PDF, rating, progress)
   ├── Notes (catatan kelas)
@@ -94,11 +98,19 @@ Simpan ke database.db
 Kembali ke Beranda?
   ├── Ya -> balik ke Beranda
   └── Logout -> SELESAI
+  
 ## 👥 Kelompok 3 - CAMPUS-LIFE
-Nama | NIM | Bagian
-Ingat Dev Gracia Ndraha | 26031554059 | Source Code Aplikasi
-Kayla Shafana Putri | 26031554092 | Laporan Akhir Proyek
-Naylatus Sa'adah | 26031554152 | UI/UX Aplikasi
+| Nama | NIM |
+| --- | --- | 
+| Ingat Dev Gracia Ndraha | 26031554059 | 
+| Kayla Shafana Putri | 26031554092 | 
+| Naylatus Sa'adah | 26031554152 |
+
+**Dosen pengampu:**
+- Dr. Atik Wintarti, M.Kom.
+- Sabrina Amalialevi, S.Kom., M.Kom.
+
+
 *Dosen pengampu:*
 - Dr. Atik Wintarti, M.Kom.
 - Sabrina Amalialevi, S.Kom., M.Kom.
