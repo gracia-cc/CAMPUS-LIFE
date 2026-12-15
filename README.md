@@ -59,6 +59,7 @@ python -m py_compile main.py database.py jadwal.py perpustakaan.py notespage.py 
 
 ## 📁 Struktur Proyek
 
+<pre>
 CAMPUS-LIFE/
 ├── main.py          # Jendela utama, navigasi antar halaman
 ├── database.py      # init_db: users, jadwal_kuliah, presensi, notes, perpustakaan, health_daily
@@ -74,10 +75,13 @@ CAMPUS-LIFE/
 ├── database.db      # Database utama (dibuat otomatis)
 └── assets/
     ├── buku/        # File PDF buku yang di-upload
-    ├── music/       # File musik (Mood booster, Positive Mindset)
+    └── music/       # File musik (Mood booster, Positive Mindset)
+</pre>
+
     
 ## 🔄 Alur Program
 
+<pre>
 MULAI
   ↓
 Login / Signup
@@ -98,6 +102,7 @@ Simpan ke database.db
 Kembali ke Beranda?
   ├── Ya -> balik ke Beranda
   └── Logout -> SELESAI
+</pre>
   
 ## 👥 Kelompok 3 - CAMPUS-LIFE
 | Nama | NIM |
