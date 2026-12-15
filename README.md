@@ -1,5 +1,7 @@
+
 # 🎓 CAMPUS-LIFE
-<img width="2240" height="1120" alt="image" src="https://github.com/user-attachments/assets/84a53ca5-9562-4e0c-94b5-a1c789752186" />
+
+<img width="2240" height="1120" alt="CAMPUS-LIFE Banner" src="https://github.com/user-attachments/assets/84a53ca5-9562-4e0c-94b5-a1c789752186" />
 
 Sistem pendamping mahasiswa berbasis Python dan tkinter. Sistem membantu pengelolaan kehidupan kampus dalam satu tempat: jadwal kuliah, presensi, perpustakaan mini, catatan kelas, kesehatan harian, dan musik pengiring belajar.
 
@@ -36,22 +38,26 @@ Proyek Akhir UAS Pemrograman Dasar 2026.
 - Data tersimpan **per akun**, jadi jadwal, buku, dan catatan tiap user tidak tercampur
 
 ## 🚀 Cara Menjalankan
+
 Kebutuhan: Python 3.10 atau lebih baru.
 
 git clone https://github.com/gracia-cc/CAMPUS-LIFE.git
+cd CAMPUS-LIFE
 python main.py
+Di macOS/Linux, jika `python` tidak dikenali, pakai `python3 main.py`.
 
-Di macOS/Linux, jika python tidak dikenali, pakai python3 main.py.
 Catatan platform:
-Windows: tkinter sudah ikut terinstal bersama Python dari python.org (pastikan opsi tcl/tk tidak dicentang off saat instalasi).
-Linux: jika muncul No module named 'tkinter', jalankan sudo apt install python3-tk.
-macOS: gunakan Python dari python.org atau Homebrew (brew install python-tk).
-Folder assets/ dibuat otomatis saat program pertama kali dijalankan dan File database.db dibuat otomatis saat pertama kali dibuka.
 
-🧪 Pengujian
+- *Windows:* tkinter sudah ikut terinstal bersama Python dari python.org (pastikan opsi tcl/tk tidak dicentang off saat instalasi).
+- *Linux:* jika muncul `No module named 'tkinter'`, jalankan `sudo apt install python3-tk`.
+- *macOS:* gunakan Python dari python.org atau Homebrew (`brew install python-tk`).
+
+Folder `assets/` dibuat otomatis saat program pertama kali dijalankan dan file `database.db` dibuat otomatis saat pertama kali dibuka.
+
+## 🧪 Pengujian
 python -m py_compile main.py database.py jadwal.py perpustakaan.py notespage.py health.py dashboard.py settings.py login.py signup.py
-
-📁 Struktur ProyekjavascriptCAMPUS-LIFE/
+## 📁 Struktur Proyek
+CAMPUS-LIFE/
 ├── main.py          # Jendela utama, navigasi antar halaman
 ├── database.py      # init_db: users, jadwal_kuliah, presensi, notes, perpustakaan, health_daily
 ├── jadwal.py        # Jadwal Kuliah + Presensi
@@ -67,8 +73,8 @@ python -m py_compile main.py database.py jadwal.py perpustakaan.py notespage.py 
 └── assets/
     ├── buku/        # File PDF buku yang di-upload
     ├── music/       # File musik (Mood booster, Positive Mindset)
-
-## Alur Program
+    └── ...
+## 🔄 Alur Program
 MULAI
   ↓
 Login / Signup -> cek tabel users di database.db
@@ -85,16 +91,14 @@ Pilih Menu:
 Simpan ke database.db
   (jadwal_kuliah, presensi, notes, perpustakaan, health_daily)
   ↓
-Kembali ke Beranda? 
+Kembali ke Beranda?
   ├── Ya -> balik ke Beranda
   └── Logout -> SELESAI
-
-👥 Kelompok
 ## 👥 Kelompok 3 - CAMPUS-LIFE
-| Nama | NIM | 
-|Ingat Dev Gracia Ndraha | 26031554059 | 
-|Kayla Shafana Putri | 26031554092 | 
-| Naylatus Sa'adah | 26031554152 | 
-
-Dosen pengampu:Dr. Atik Wintarti, M.Kom.
-               Sabrina Amalialevi, S.Kom., M.Kom.
+Nama | NIM | Bagian
+Ingat Dev Gracia Ndraha | 26031554059 | Source Code Aplikasi
+Kayla Shafana Putri | 26031554092 | Laporan Akhir Proyek
+Naylatus Sa'adah | 26031554152 | UI/UX Aplikasi
+*Dosen pengampu:*
+- Dr. Atik Wintarti, M.Kom.
+- Sabrina Amalialevi, S.Kom., M.Kom.
