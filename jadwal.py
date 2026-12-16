@@ -234,7 +234,9 @@ class JadwalPage(tk.Frame):
             w.configure(state="normal"); w.insert(0, val)
             if readonly or is_combo: w.configure(state="readonly")
             return w
-        add_field("Semester", "Semester 1", readonly=True); self.edit_dosen = add_field("Nama Dosen", dosen); self.edit_ruangan = add_field("Ruangan", room); self.edit_hari = add_field("Hari", day, is_combo=True)
+        self.edit_dosen = add_field("Nama Dosen", dosen)
+        self.edit_ruangan = add_field("Ruangan", room)
+        self.edit_hari = add_field("Hari", day, is_combo=True)
         tr = F(form, "white"); tr.pack(fill="x", pady=(5,0))
         for lbl, val, attr, pad in [("Jam Mulai", start, "edit_mulai", (0,5)), ("Jam Selesai", end, "edit_selesai", (5,0))]:
             fr = F(tr, "white"); fr.pack(side="left", fill="x", expand=True, padx=pad); L(fr, lbl, 9, True, bg="white").pack(anchor="w")
